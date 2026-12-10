@@ -1,10 +1,23 @@
-# Google Photos Deduper
+# Google Photos Deduper Enhanced
 
-[![CI Badge](https://github.com/mtalcott/google-photos-deduper/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mtalcott/google-photos-deduper/actions/workflows/ci.yml?query=branch%3Amain)
+[![CI Badge](https://github.com/Sappstal/google-photos-deduper/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Sappstal/google-photos-deduper/actions/workflows/ci.yml?query=branch=main)
 
 A Chrome extension that finds and removes duplicate photos from your Google Photos library.
 
-Uses [Google Photos Toolkit (GPTK)](https://github.com/xob0t/Google-Photos-Toolkit) to access your library via Google Photos' web interface. Built with [Plasmo](https://plasmo.com/), [MediaPipe](https://developers.google.com/mediapipe), [React](https://react.dev/), and [MUI](https://mui.com/). 
+Uses [Google Photos Toolkit (GPTK)](https://github.com/xob0t/Google-Photos-Toolkit) to access your library via Google Photos' web interface. Built with [Plasmo](https://plasmo.com/), [MediaPipe](https://developers.google.com/mediapipe), [React](https://react.dev/), and [MUI](https://mui.com/).
+
+## About This Enhanced Fork
+
+**Google Photos Deduper Enhanced** builds directly on top of [Mack Talcott's original Google Photos Deduper](https://github.com/mtalcott/google-photos-deduper), preserving the same local-only scanning engine and AGPL-3.0 open-source license while adding richer comparison tools and UI enhancements.
+
+### Additional Features
+- **Extended Comparison Metadata:** Displays real filenames (`fileName`), exact file sizes (`MB` / `KB`), storage quality badges (`Original` vs `Storage Saver`), GPS locations, and album membership chips on both duplicate group cards and the full-screen viewer.
+- **Improved Best-Photo Auto-Selection:** Prioritizes `Favorite > Original Quality > Higher Resolution > Larger File Size (Bytes) > Oldest Upload Date`.
+- **Direct Google Photos Link:** Quick action button on each duplicate card to open that item directly in Google Photos.
+- **Dark & Light Theme Mode:** Defaults to dark mode with a header toggle persisted in `chrome.storage.local`.
+
+### Versioning Convention
+Versions use `X.Y.Z-enhanced.N` (Chrome `manifest.version`: `X.Y.Z.N`), keeping `X.Y.Z` aligned with the upstream base release (`2.3.0`) and `N` tracking Enhanced revisions.
 
 ## Demo
 
@@ -12,7 +25,7 @@ Uses [Google Photos Toolkit (GPTK)](https://github.com/xob0t/Google-Photos-Toolk
 
 ## Install
 
-**[⬇ Download latest release](https://github.com/mtalcott/google-photos-deduper/releases/latest/download/google-photos-deduper.zip)**
+**[⬇ Download latest release](https://github.com/Sappstal/google-photos-deduper/releases/latest/download/google-photos-deduper.zip)**
 
 1. Unzip to a permanent folder (don't delete it — Chrome needs it to stay there)
 2. Open `chrome://extensions` → enable **Developer mode** (toggle, top-right)
@@ -35,7 +48,7 @@ No OAuth setup. No Google Cloud project. No data leaves your browser.
 **Prerequisites:** Google Chrome, Node.js 22
 
 ```bash
-git clone https://github.com/mtalcott/google-photos-deduper.git
+git clone https://github.com/Sappstal/google-photos-deduper.git
 cd google-photos-deduper
 git submodule update --init --recursive
 npm install
@@ -86,9 +99,9 @@ Google deprecated the Photos Library API's write access in 2025, and duplicate d
 
 ## Support
 
-Found a bug or have a feature request? [Open an issue](https://github.com/mtalcott/google-photos-deduper/issues/new/choose).
+Found a bug or have a feature request for this fork? [Open an issue](https://github.com/Sappstal/google-photos-deduper/issues/new/choose).
 
-Have questions? [Post on the discussions page](https://github.com/mtalcott/google-photos-deduper/discussions).
+For discussions about the upstream core project, see [mtalcott/google-photos-deduper discussions](https://github.com/mtalcott/google-photos-deduper/discussions).
 
 ## Say Thanks
 

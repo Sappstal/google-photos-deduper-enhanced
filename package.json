@@ -1,7 +1,7 @@
 {
   "name": "google-photos-deduper",
-  "displayName": "Google Photos Deduper",
-  "version": "2.4.0",
+  "displayName": "Google Photos Deduper Enhanced",
+  "version": "2.3.0-enhanced.1",
   "description": "Find and remove duplicate photos from Google Photos",
   "author": "Mack Talcott",
   "license": "AGPL-3.0-or-later",
@@ -19,7 +19,7 @@
     "predev": "npm run build:gptk && npm run copy:wasm && npm run build:worker && npm run sync:scripts",
     "dev": "plasmo dev",
     "prebuild": "npm run build:gptk && npm run copy:wasm && npm run build:worker",
-    "build": "plasmo build && cp -r build/chrome-mv3-prod/. build/chrome-mv3-dev/",
+    "build": "plasmo build && node tools/sync-manifest-version.js && cp -r build/chrome-mv3-prod/. build/chrome-mv3-dev/",
     "package": "npm run build && plasmo package",
     "release": "bash tools/release.sh"
   },
@@ -59,6 +59,8 @@
     "vitest": "^4.1.2"
   },
   "manifest": {
+    "version": "2.3.0",
+    "version_name": "2.3.0-enhanced.1",
     "permissions": [
       "activeTab",
       "tabs",

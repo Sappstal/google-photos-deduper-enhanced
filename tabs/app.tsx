@@ -85,6 +85,9 @@ function sendToServiceWorker(message: AppMessage): void {
 // ============================================================
 
 export default function App() {
+  const manifest =
+    typeof chrome !== "undefined" ? chrome.runtime?.getManifest?.() : undefined
+  const appVersion = manifest?.version_name || manifest?.version || ""
   const [state, dispatch] = useReducer(appReducer, { status: "connecting" })
   const [storageChecked, setStorageChecked] = useState(false)
   const [themeMode, setThemeMode] = useState<ThemeMode>("dark")
@@ -828,9 +831,16 @@ export default function App() {
       {/* Sticky header */}
       <AppBar position="sticky">
         <Toolbar>
-          <Typography variant="h6" fontWeight={600} sx={{ flexGrow: 1 }}>
-            Google Photos Deduper
-          </Typography>
+          <Box sx={{ display: "flex", alignItems: "baseline", gap: 1, flexGrow: 1 }}>
+            <Typography variant="h6" fontWeight={600}>
+              Google Photos Deduper Enhanced
+            </Typography>
+            {appVersion && (
+              <Typography variant="caption" sx={{ opacity: 0.75, fontWeight: 500 }}>
+                v{appVersion}
+              </Typography>
+            )}
+          </Box>
           {"accountEmail" in state && state.accountEmail && (
             <Typography variant="body2" sx={{ opacity: 0.8 }}>
               Signed in as {state.accountEmail}
