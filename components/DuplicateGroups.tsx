@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import type { Theme } from "@mui/material/styles"
 import Alert from "@mui/material/Alert"
 import Box from "@mui/material/Box"
 import Card from "@mui/material/Card"
@@ -74,7 +75,8 @@ const sxGroupHeader = {
   alignItems: "center",
   px: 1.5,
   py: 1,
-  backgroundColor: "grey.50",
+  backgroundColor: (theme: Theme) =>
+    theme.palette.mode === "dark" ? "rgba(255, 255, 255, 0.04)" : "grey.50",
   borderBottom: "1px solid",
   borderColor: "divider",
   cursor: "pointer",

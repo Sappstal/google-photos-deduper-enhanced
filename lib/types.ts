@@ -225,7 +225,10 @@ export interface DuplicateGroup {
 // Stored state (chrome.storage.local)
 // ============================================================
 
+export type ThemeMode = "light" | "dark";
+
 export interface StoredState {
+  themeMode?: ThemeMode;
   scanResults?: {
     mediaItems: Record<string, GpdMediaItem>;
     groups: DuplicateGroup[];
