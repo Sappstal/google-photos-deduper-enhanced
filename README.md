@@ -25,7 +25,7 @@ Versions use `X.Y.Z-enhanced.N` (Chrome `manifest.version`: `X.Y.Z.N`), keeping 
 
 ## Install
 
-**[⬇ Download latest release](https://github.com/Sappstal/google-photos-deduper-enhanced/releases/latest/download/google-photos-deduper.zip)**
+**[⬇ Download latest release](https://github.com/Sappstal/google-photos-deduper-enhanced/releases/latest/download/google-photos-deduper-enhanced.zip)**
 
 1. Unzip to a permanent folder (don't delete it — Chrome needs it to stay there)
 2. Open `chrome://extensions` → enable **Developer mode** (toggle, top-right)
