@@ -1,7 +1,7 @@
 {
   "name": "google-photos-deduper-enhanced",
   "displayName": "Google Photos Deduper Enhanced",
-  "version": "2.3.0-enhanced.1",
+  "version": "2.3.0-e.2",
   "description": "Find and remove duplicate photos from Google Photos",
   "author": "Mack Talcott",
   "license": "AGPL-3.0-or-later",
@@ -60,7 +60,7 @@
   },
   "manifest": {
     "version": "2.3.0",
-    "version_name": "2.3.0-enhanced.1",
+    "version_name": "2.3.0-e.2",
     "permissions": [
       "activeTab",
       "tabs",
