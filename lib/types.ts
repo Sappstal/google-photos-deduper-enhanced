@@ -1,6 +1,12 @@
 // Shared message types for communication between extension components.
 // All messages include `app: "GPD"` to filter out unrelated messages.
 
+import type {
+  EnhancedMediaFields,
+  EnhancedStoredState,
+} from "../enhanced/types"; // [Enhanced]
+export type { ThemeMode } from "../enhanced/types"; // [Enhanced]
+
 export const APP_ID = "GPD" as const;
 
 // ============================================================
@@ -185,7 +191,7 @@ export type AppMessage =
 // ============================================================
 
 /** Simplified media item for our UI (derived from GPTK's MediaItem) */
-export interface GpdMediaItem {
+export interface GpdMediaItem extends EnhancedMediaFields {
   mediaKey: string;
   dedupKey: string;
   thumb: string; // bare thumbnail URL; use buildThumbUrl() in lib/photo-url.ts to request a sized rendition
@@ -196,15 +202,8 @@ export interface GpdMediaItem {
   resHeight?: number;
   fileName?: string;
   size?: number;
-  spaceTaken?: number;
-  takesUpSpace?: boolean | null;
-  isArchived?: boolean;
   isOwned?: boolean;
   isOriginalQuality?: boolean | null;
-  locationName?: string;
-  coordinates?: [number, number];
-  albums?: string[];
-  extLoaded?: boolean;
   /**
    * Whether the user starred this item in Google Photos. Google omits the
    * underlying field rather than sending false, so absent means "not
@@ -225,10 +224,7 @@ export interface DuplicateGroup {
 // Stored state (chrome.storage.local)
 // ============================================================
 
-export type ThemeMode = "light" | "dark";
-
-export interface StoredState {
-  themeMode?: ThemeMode;
+export interface StoredState extends EnhancedStoredState {
   scanResults?: {
     mediaItems: Record<string, GpdMediaItem>;
     groups: DuplicateGroup[];

@@ -24,6 +24,7 @@ function injectScript(fileName: string): void {
 // 3. Our command handler (listens for postMessage commands from the bridge)
 injectScript("scripts/unsafewindow-shim.js")
 injectScript("scripts/google-photos-toolkit.user.js")
+injectScript("scripts/enhanced-commands.js") // [Enhanced]
 injectScript("scripts/google-photos-commands.js")
 
 console.log("GPD: Injected MAIN world scripts into Google Photos page")

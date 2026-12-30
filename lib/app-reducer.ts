@@ -9,6 +9,10 @@ import type {
   ScanPhase,
 } from "./types"
 import { areScanResultsValid } from "./scan-results"
+import {
+  mergeExtendedMediaItems,
+  type EnhancedAppAction,
+} from "../enhanced/extended-media-reducer" // [Enhanced]
 
 // ============================================================
 // Types
@@ -90,10 +94,7 @@ export type AppAction =
       groups: DuplicateGroup[]
       totalItems: number
     }
-  | {
-      type: "MERGE_EXTENDED_MEDIA_INFO"
-      infoMap: Record<string, Partial<GpdMediaItem>>
-    }
+  | EnhancedAppAction // [Enhanced]
   | { type: "GP_TAB_CLOSED" }
   | { type: "RESET" }
 
@@ -249,29 +250,10 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         accountEmail: "accountEmail" in state ? state.accountEmail : undefined,
       }
 
-    case "MERGE_EXTENDED_MEDIA_INFO": {
+    case "MERGE_EXTENDED_MEDIA_INFO": { // [Enhanced]
       if (state.status !== "results" && state.status !== "trashing") return state
-      let changed = false
-      const nextMediaItems = { ...state.mediaItems }
-      for (const [key, patch] of Object.entries(action.infoMap)) {
-        const existing = nextMediaItems[key]
-        if (!existing) continue
-        changed = true
-        nextMediaItems[key] = {
-          ...existing,
-          ...patch,
-          fileName: patch.fileName || existing.fileName,
-          locationName: patch.locationName || existing.locationName,
-          coordinates: patch.coordinates || existing.coordinates,
-          albums: patch.albums ?? existing.albums,
-          extLoaded: true,
-        }
-      }
-      if (!changed) return state
-      return {
-        ...state,
-        mediaItems: nextMediaItems,
-      }
+      const nextMediaItems = mergeExtendedMediaItems(state.mediaItems, action.infoMap)
+      return nextMediaItems ? { ...state, mediaItems: nextMediaItems } : state
     }
 
     case "GP_TAB_CLOSED":

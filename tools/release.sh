@@ -4,13 +4,13 @@ set -euo pipefail
 # Get current version from package.json
 CURRENT=$(node -p "require('./package.json').version")
 
-# Compute default Enhanced revision bump (X.Y.Z-enhanced.N -> X.Y.Z-enhanced.(N+1))
-if [[ "$CURRENT" =~ ^([0-9]+\.[0-9]+\.[0-9]+)-enhanced\.([0-9]+)$ ]]; then
+# Compute default Enhanced revision bump (X.Y.Z-e.N -> X.Y.Z-e.(N+1))
+if [[ "$CURRENT" =~ ^([0-9]+\.[0-9]+\.[0-9]+)-e\.([0-9]+)$ ]]; then
   BASE="${BASH_REMATCH[1]}"
   REV="${BASH_REMATCH[2]}"
-  DEFAULT="${BASE}-enhanced.$((REV + 1))"
+  DEFAULT="${BASE}-e.$((REV + 1))"
 else
-  DEFAULT="${CURRENT}-enhanced.1"
+  DEFAULT="${CURRENT}-e.1"
 fi
 
 echo "Current version: $CURRENT"
@@ -18,9 +18,9 @@ echo -n "New version [$DEFAULT]: "
 read -r INPUT
 VERSION="${INPUT:-$DEFAULT}"
 
-# Validate Enhanced semver format (X.Y.Z-enhanced.N)
-if ! [[ "$VERSION" =~ ^([0-9]+\.[0-9]+\.[0-9]+)-enhanced\.([0-9]+)$ ]]; then
-  echo "Error: '$VERSION' is not a valid Enhanced version (expected X.Y.Z-enhanced.N)"
+# Validate Enhanced semver format (X.Y.Z-e.N)
+if ! [[ "$VERSION" =~ ^([0-9]+\.[0-9]+\.[0-9]+)-e\.([0-9]+)$ ]]; then
+  echo "Error: '$VERSION' is not a valid Enhanced version (expected X.Y.Z-e.N)"
   exit 1
 fi
 

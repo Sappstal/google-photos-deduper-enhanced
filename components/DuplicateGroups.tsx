@@ -1,5 +1,4 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
-import type { Theme } from "@mui/material/styles"
 import Alert from "@mui/material/Alert"
 import Box from "@mui/material/Box"
 import Card from "@mui/material/Card"
@@ -13,35 +12,21 @@ import Paper from "@mui/material/Paper"
 import Skeleton from "@mui/material/Skeleton"
 import Typography from "@mui/material/Typography"
 import OpenInFullIcon from "@mui/icons-material/OpenInFull"
-import OpenInNewIcon from "@mui/icons-material/OpenInNew"
 import StarIcon from "@mui/icons-material/Star"
 import DeleteSweepIcon from "@mui/icons-material/DeleteSweep"
-import PlaceIcon from "@mui/icons-material/Place"
-import FolderSpecialIcon from "@mui/icons-material/FolderSpecial"
 import Tooltip from "@mui/material/Tooltip"
 import { useBlobUrl } from "./useBlobUrl"
 import { PhotoViewerModal } from "./PhotoViewerModal"
 import { buildThumbUrl } from "../lib/photo-url"
 import type { GpdMediaItem, DuplicateGroup } from "../lib/types"
 import { isWholeGroupTrashed } from "../lib/kept-overrides"
-
-function formatBytes(bytes?: number): string | null {
-  if (bytes === undefined || bytes === null || !Number.isFinite(bytes) || bytes <= 0) return null
-  if (bytes < 1024) return `${bytes} B`
-  const kb = bytes / 1024
-  if (kb < 1024) return `${kb.toFixed(1)} KB`
-  const mb = kb / 1024
-  if (mb < 1024) return `${mb.toFixed(2)} MB`
-  return `${(mb / 1024).toFixed(2)} GB`
-}
-
-function formatLocation(item: GpdMediaItem): string | null {
-  if (item.locationName) return item.locationName
-  if (item.coordinates && item.coordinates.length === 2) {
-    return `${item.coordinates[0].toFixed(4)}, ${item.coordinates[1].toFixed(4)}`
-  }
-  return null
-}
+import {
+  ENHANCED_CARD_WIDTH,
+  EnhancedCardMetadata,
+  EnhancedOpenInPhotosButton,
+  getEnhancedGroupHeaderBg,
+} from "../enhanced/EnhancedCardMetadata" // [Enhanced]
+import { useExtendedMediaInfo } from "../enhanced/use-extended-media-info" // [Enhanced]
 
 const PAGE_SIZE = 30
 
@@ -75,8 +60,7 @@ const sxGroupHeader = {
   alignItems: "center",
   px: 1.5,
   py: 1,
-  backgroundColor: (theme: Theme) =>
-    theme.palette.mode === "dark" ? "rgba(255, 255, 255, 0.04)" : "grey.50",
+  backgroundColor: getEnhancedGroupHeaderBg, // [Enhanced]
   borderBottom: "1px solid",
   borderColor: "divider",
   cursor: "pointer",
@@ -87,7 +71,7 @@ const sxChipSimilarity = { fontSize: 11 }
 const sxThumbnailsWrapper = { display: "flex", flexWrap: "wrap", gap: 1.5, p: 1.5 }
 const sxItemWrapper = {
   position: "relative",
-  width: 220,
+  width: ENHANCED_CARD_WIDTH, // [Enhanced]
   flexShrink: 0,
   "& .viewer-btn": { opacity: 0 },
   "&:hover .viewer-btn": { opacity: 1 },
@@ -98,17 +82,6 @@ const sxViewerBtn = {
   position: "absolute",
   top: 4,
   right: 4,
-  bgcolor: "rgba(0,0,0,0.45)",
-  color: "white",
-  transition: "opacity 0.15s",
-  minWidth: 30,
-  minHeight: 30,
-  "&:hover": { bgcolor: "rgba(0,0,0,0.65)" },
-}
-const sxExternalLinkBtn = {
-  position: "absolute",
-  top: 4,
-  right: 38,
   bgcolor: "rgba(0,0,0,0.45)",
   color: "white",
   transition: "opacity 0.15s",
@@ -276,117 +249,7 @@ const DuplicateGroupRow = memo(function DuplicateGroupRow({
                     alt={item.fileName || item.mediaKey}
                   />
                   <CardContent sx={sxCardContent}>
-                    <Typography
-                      variant="caption"
-                      fontWeight={600}
-                      display="block"
-                      noWrap
-                      title={item.fileName || item.mediaKey}>
-                      {item.fileName || "Loading filename..."}
-                    </Typography>
-
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, flexWrap: "wrap" }}>
-                      {item.resWidth && item.resHeight && (
-                        <Typography
-                          variant="caption"
-                          color="text.secondary"
-                          sx={{ fontFamily: "monospace", fontSize: 11 }}>
-                          {item.resWidth}×{item.resHeight}
-                        </Typography>
-                      )}
-                      {formatBytes(item.size) && (
-                        <Chip
-                          label={formatBytes(item.size)}
-                          size="small"
-                          variant="outlined"
-                          sx={{ height: 18, fontSize: 10, fontFamily: "monospace", "& .MuiChip-label": { px: 0.75 } }}
-                        />
-                      )}
-                      {item.isOriginalQuality !== null && item.isOriginalQuality !== undefined && (
-                        <Chip
-                          label={item.isOriginalQuality ? "Original" : "Storage Saver"}
-                          size="small"
-                          color={item.isOriginalQuality ? "success" : "default"}
-                          variant="outlined"
-                          sx={{ height: 18, fontSize: 10, "& .MuiChip-label": { px: 0.6 } }}
-                        />
-                      )}
-                    </Box>
-
-                    {item.timestamp ? (
-                      <Typography variant="caption" color="text.secondary" display="block" sx={{ fontSize: 11 }}>
-                        <span style={{ opacity: 0.65 }}>Taken </span>
-                        {new Date(item.timestamp).toLocaleDateString(undefined, {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        })}{" "}
-                        <span style={{ opacity: 0.7 }}>
-                          {new Date(item.timestamp).toLocaleTimeString(undefined, {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </span>
-                      </Typography>
-                    ) : null}
-                    {item.creationTimestamp ? (
-                      <Typography variant="caption" color="text.secondary" display="block" sx={{ fontSize: 11 }}>
-                        <span style={{ opacity: 0.65 }}>Uploaded </span>
-                        {new Date(item.creationTimestamp).toLocaleDateString(undefined, {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        })}
-                      </Typography>
-                    ) : null}
-
-                    {/* Location */}
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 0.4, minWidth: 0 }}>
-                      <PlaceIcon sx={{ fontSize: 12, color: formatLocation(item) ? "primary.main" : "text.disabled", flexShrink: 0 }} />
-                      <Typography
-                        variant="caption"
-                        color={formatLocation(item) ? "text.primary" : "text.disabled"}
-                        noWrap
-                        sx={{ fontSize: 11 }}
-                        title={formatLocation(item) || "No GPS location"}>
-                        {formatLocation(item) || "No GPS location"}
-                      </Typography>
-                    </Box>
-
-                    {/* Albums */}
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 0.4, flexWrap: "wrap", mt: 0.2 }}>
-                      <FolderSpecialIcon sx={{ fontSize: 12, color: item.albums?.length ? "secondary.main" : "text.disabled", flexShrink: 0 }} />
-                      {item.albums && item.albums.length > 0 ? (
-                        item.albums.map((albumTitle) => (
-                          <Chip
-                            key={albumTitle}
-                            label={albumTitle}
-                            size="small"
-                            color="secondary"
-                            variant="outlined"
-                            title={albumTitle}
-                            sx={{
-                              height: 18,
-                              fontSize: 10,
-                              maxWidth: 185,
-                              "& .MuiChip-label": { px: 0.75, overflow: "hidden", textOverflow: "ellipsis" },
-                            }}
-                          />
-                        ))
-                      ) : (
-                        <Typography variant="caption" color="text.disabled" sx={{ fontSize: 11 }}>
-                          {item.extLoaded ? "No album (Main Library)" : "Loading albums..."}
-                        </Typography>
-                      )}
-                      {item.isArchived && (
-                        <Chip
-                          label="Archived"
-                          size="small"
-                          variant="outlined"
-                          sx={{ height: 18, fontSize: 10, "& .MuiChip-label": { px: 0.6 } }}
-                        />
-                      )}
-                    </Box>
+                    <EnhancedCardMetadata item={item} mediaKey={key} /> {/* [Enhanced] */}
 
                     <Box sx={{ pt: 0.4 }}>
                       {isKept ? (
@@ -426,22 +289,8 @@ const DuplicateGroupRow = memo(function DuplicateGroupRow({
                 </Box>
               )}
 
-              {/* Open in Google Photos button */}
-              {item.productUrl && (
-                <IconButton
-                  className="viewer-btn"
-                  size="small"
-                  component="a"
-                  href={item.productUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Open in Google Photos"
-                  title="Open in Google Photos"
-                  onClick={(e: React.MouseEvent) => e.stopPropagation()}
-                  sx={sxExternalLinkBtn}>
-                  <OpenInNewIcon sx={sxOpenInFullIcon} />
-                </IconButton>
-              )}
+              {/* Open in Google Photos button [Enhanced] */}
+              <EnhancedOpenInPhotosButton productUrl={item.productUrl} />
 
               {/* Zoom overlay — secondary action, does not trigger Keep toggle */}
               <IconButton
@@ -522,25 +371,7 @@ export function DuplicateGroups({
   // Reset pagination when groups change (new scan)
   useEffect(() => { setVisibleCount(PAGE_SIZE) }, [groups])
 
-  // Request extended metadata (real fileName, size in MB, GPS location, Albums) for visible groups
-  const requestedExtKeysRef = useRef<Set<string>>(new Set())
-  useEffect(() => {
-    if (!onRequestExtendedInfo || groups.length === 0) return
-    const visibleGroups = groups.slice(0, visibleCount + 15)
-    const keysToFetch: string[] = []
-    for (const g of visibleGroups) {
-      for (const k of g.mediaKeys) {
-        const item = mediaItems[k]
-        if (item && !item.extLoaded && !requestedExtKeysRef.current.has(k)) {
-          requestedExtKeysRef.current.add(k)
-          keysToFetch.push(k)
-        }
-      }
-    }
-    if (keysToFetch.length > 0) {
-      onRequestExtendedInfo(keysToFetch)
-    }
-  }, [groups, visibleCount, mediaItems, onRequestExtendedInfo])
+  useExtendedMediaInfo(groups, visibleCount, mediaItems, onRequestExtendedInfo) // [Enhanced]
 
   // Infinite scroll: observe sentinel once per groups identity.
   // Functional setState needs no visibleCount in the closure.

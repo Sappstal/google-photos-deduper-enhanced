@@ -11,13 +11,13 @@ Uses [Google Photos Toolkit (GPTK)](https://github.com/xob0t/Google-Photos-Toolk
 **Google Photos Deduper Enhanced** builds directly on top of [Mack Talcott's original Google Photos Deduper](https://github.com/mtalcott/google-photos-deduper), preserving the same local-only scanning engine and AGPL-3.0 open-source license while adding richer comparison tools and UI enhancements.
 
 ### Additional Features
-- **Extended Comparison Metadata:** Displays real filenames (`fileName`), exact file sizes (`MB` / `KB`), storage quality badges (`Original` vs `Storage Saver`), GPS locations, and album membership chips on both duplicate group cards and the full-screen viewer.
+- **Extended Comparison Metadata:** Displays real filenames (`fileName`), exact file sizes (`MB` / `KB`), storage quality badges (`Original` vs `Storage Saver`), account storage quota status (`Quota: ...` / `No quota`), GPS locations, and album membership chips on both duplicate group cards and the full-screen viewer.
 - **Improved Best-Photo Auto-Selection:** Prioritizes `Favorite > Original Quality > Higher Resolution > Larger File Size (Bytes) > Oldest Upload Date`.
 - **Direct Google Photos Link:** Quick action button on each duplicate card to open that item directly in Google Photos.
 - **Dark & Light Theme Mode:** Defaults to dark mode with a header toggle persisted in `chrome.storage.local`.
 
 ### Versioning Convention
-Versions use `X.Y.Z-enhanced.N` (Chrome `manifest.version`: `X.Y.Z.N`), keeping `X.Y.Z` aligned with the upstream base release (`2.3.0`) and `N` tracking Enhanced revisions.
+Versions use `X.Y.Z-e.N` (Chrome `manifest.version`: `X.Y.Z.N`), keeping `X.Y.Z` aligned with the upstream base release (`2.3.0`) and `N` tracking Enhanced revisions.
 
 ## Demo
 

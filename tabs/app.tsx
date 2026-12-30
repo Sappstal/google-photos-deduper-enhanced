@@ -1,6 +1,4 @@
 import CloseIcon from "@mui/icons-material/Close"
-import DarkModeRoundedIcon from "@mui/icons-material/DarkModeRounded"
-import LightModeRoundedIcon from "@mui/icons-material/LightModeRounded"
 import Alert from "@mui/material/Alert"
 import AppBar from "@mui/material/AppBar"
 import Box from "@mui/material/Box"
@@ -17,7 +15,6 @@ import IconButton from "@mui/material/IconButton"
 import Snackbar from "@mui/material/Snackbar"
 import { ThemeProvider } from "@mui/material/styles"
 import Toolbar from "@mui/material/Toolbar"
-import Tooltip from "@mui/material/Tooltip"
 import Typography from "@mui/material/Typography"
 import confetti from "canvas-confetti"
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react"
@@ -36,8 +33,16 @@ import {
 import type { DetectionProgress } from "../lib/duplicate-detector"
 import { selectDefaultKeep } from "../lib/duplicate-detector"
 import { ScanLogger } from "../lib/scan-log"
-import { createAppTheme } from "../lib/theme"
 import { APP_ID, DEFAULT_SETTINGS } from "../lib/types"
+import {
+  EnhancedAppTitle,
+  EnhancedThemeToggle
+} from "../enhanced/EnhancedHeader" // [Enhanced]
+import {
+  handleEnhancedCommandResult,
+  requestExtendedMediaInfo
+} from "../enhanced/extended-media-client" // [Enhanced]
+import { useEnhancedThemeMode } from "../enhanced/theme" // [Enhanced]
 import {
   countFullyTrashedGroups,
   toggleWholeGroupTrashed
@@ -51,8 +56,7 @@ import type {
   GptkResultMessage,
   HealthCheckResultMessage,
   ScanSettings,
-  StoredState,
-  ThemeMode
+  StoredState
 } from "../lib/types"
 
 // ============================================================
@@ -85,12 +89,9 @@ function sendToServiceWorker(message: AppMessage): void {
 // ============================================================
 
 export default function App() {
-  const manifest =
-    typeof chrome !== "undefined" ? chrome.runtime?.getManifest?.() : undefined
-  const appVersion = manifest?.version_name || manifest?.version || ""
   const [state, dispatch] = useReducer(appReducer, { status: "connecting" })
   const [storageChecked, setStorageChecked] = useState(false)
-  const [themeMode, setThemeMode] = useState<ThemeMode>("dark")
+  const { themeMode, toggleThemeMode, theme: activeTheme } = useEnhancedThemeMode() // [Enhanced]
   const [settings, setSettings] = useReducer(
     (prev: ScanSettings, next: Partial<ScanSettings>) => ({ ...prev, ...next }),
     DEFAULT_SETTINGS
@@ -371,16 +372,8 @@ export default function App() {
               // Optimistic restore already happened in UI; show a non-blocking alert
               console.error("GPD: Restore failed:", result.error)
             }
-          } else if (result.command === "getExtendedMediaInfo") {
-            if (result.success) {
-              const data = result.data as { infoMap?: Record<string, Partial<GpdMediaItem>> }
-              if (data?.infoMap && Object.keys(data.infoMap).length > 0) {
-                dispatch({
-                  type: "MERGE_EXTENDED_MEDIA_INFO",
-                  infoMap: data.infoMap
-                })
-              }
-            }
+          } else {
+            handleEnhancedCommandResult(result, dispatch) // [Enhanced]
           }
           break
         }
@@ -512,11 +505,8 @@ export default function App() {
   // Load saved settings and results on mount
   useEffect(() => {
     chrome.storage.local.get(
-      ["settings", "scanResults", "selections", "themeMode"],
+      ["settings", "scanResults", "selections"],
       (result: Partial<StoredState>) => {
-        if (result.themeMode === "light" || result.themeMode === "dark") {
-          setThemeMode(result.themeMode)
-        }
         if (result.settings) {
           setSettings(result.settings)
         }
@@ -544,14 +534,6 @@ export default function App() {
       }
     )
   }, [])
-
-  // Persist theme mode preference when it changes
-  useEffect(() => {
-    if (!storageChecked) return
-    chrome.storage.local.set({ themeMode })
-  }, [themeMode, storageChecked])
-
-  const activeTheme = useMemo(() => createAppTheme(themeMode), [themeMode])
 
   // Persist scan results when they change (after scan or trash)
   const mediaItems = state.status === "results" ? state.mediaItems : null
@@ -804,14 +786,7 @@ export default function App() {
   }, [undoData])
 
   const handleRequestExtendedInfo = useCallback((mediaKeys: string[]) => {
-    if (mediaKeys.length === 0) return
-    sendToServiceWorker({
-      app: APP_ID,
-      action: "gptkCommand",
-      command: "getExtendedMediaInfo",
-      requestId: generateRequestId(),
-      args: { mediaKeys }
-    })
+    requestExtendedMediaInfo(mediaKeys, sendToServiceWorker, generateRequestId) // [Enhanced]
   }, [])
 
   // Compute duplicate count for ActionBar
@@ -831,36 +806,13 @@ export default function App() {
       {/* Sticky header */}
       <AppBar position="sticky">
         <Toolbar>
-          <Box sx={{ display: "flex", alignItems: "baseline", gap: 1, flexGrow: 1 }}>
-            <Typography variant="h6" fontWeight={600}>
-              Google Photos Deduper Enhanced
-            </Typography>
-            {appVersion && (
-              <Typography variant="caption" sx={{ opacity: 0.75, fontWeight: 500 }}>
-                v{appVersion}
-              </Typography>
-            )}
-          </Box>
+          <EnhancedAppTitle /> {/* [Enhanced] */}
           {"accountEmail" in state && state.accountEmail && (
             <Typography variant="body2" sx={{ opacity: 0.8 }}>
               Signed in as {state.accountEmail}
             </Typography>
           )}
-          <Tooltip title={themeMode === "dark" ? "Switch to light mode" : "Switch to dark mode"}>
-            <IconButton
-              color="inherit"
-              size="small"
-              onClick={() => setThemeMode((prev) => (prev === "dark" ? "light" : "dark"))}
-              aria-label={themeMode === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-              data-testid="theme-mode-toggle"
-              sx={{ ml: 1.5 }}>
-              {themeMode === "dark" ? (
-                <LightModeRoundedIcon fontSize="small" />
-              ) : (
-                <DarkModeRoundedIcon fontSize="small" />
-              )}
-            </IconButton>
-          </Tooltip>
+          <EnhancedThemeToggle themeMode={themeMode} onToggle={toggleThemeMode} /> {/* [Enhanced] */}
         </Toolbar>
       </AppBar>
 

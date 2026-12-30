@@ -6,10 +6,10 @@ const pkg = JSON.parse(
   fs.readFileSync(path.join(rootDir, "package.json"), "utf8"),
 );
 
-const match = /^(\d+\.\d+\.\d+)-enhanced\.(\d+)$/.exec(pkg.version || "");
+const match = /^(\d+\.\d+\.\d+)-e\.(\d+)$/.exec(pkg.version || "");
 if (!match) {
   console.error(
-    `[sync-manifest-version] Unexpected package.json version "${pkg.version}", expected X.Y.Z-enhanced.N`,
+    `[sync-manifest-version] Unexpected package.json version "${pkg.version}", expected X.Y.Z-e.N`,
   );
   process.exit(1);
 }
